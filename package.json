@@ -2,14 +2,16 @@
     "name": "task-tracker",
     "version": "1.0.0",
     "description": "A task management application built with TypeScript",
-    "private": "true",
+    "private": true,
     "main": "index.js",
     "type": "module",
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
         "hello": "echo hello from npm",
         "build": "npx tsc",
+        "typecheck": "tsc --noEmit",
         "start": "node dist/main.js",
+        "start-demo": "node dist/demo.js",
         "watch": "tsc --watch"
     },
     "keywords": [],
