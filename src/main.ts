@@ -6,7 +6,7 @@ const tasks:string[] = [
     "Learn Python"
 ];
 
-function TaskEmpty():boolean {
+function IsTaskEmpty():boolean {
     return tasks.length === 0;
 }
 function WriteTaskIsEmpty() {
@@ -18,7 +18,7 @@ console.log(tasks, "\n");
 
 // Visa 3 första elementen
 console.log("Showing first three elements of tasks:");
-if (TaskEmpty()) {
+if (IsTaskEmpty()) {
     WriteTaskIsEmpty();
 } else {
     const firstThreeElements = [...tasks.slice(0,3)];
@@ -28,7 +28,7 @@ if (TaskEmpty()) {
 
 // Visa första och sista elementen
 console.log("Showing first and last element of tasks:\n")
-if (!TaskEmpty()) {
+if (!IsTaskEmpty()) {
     const first = tasks[0];
     const last = tasks[tasks.length - 1];
     console.log(`First: ${first} \nLast: ${last}\n`);
@@ -50,7 +50,7 @@ if (newTask.length === 0) {
 
 // Ta bort uppgift
 const taskToRemove = "Practice CSS";
-if (TaskEmpty()) {
+if (IsTaskEmpty()) {
     WriteTaskIsEmpty();
 } else {
     const index = tasks.indexOf(taskToRemove);
@@ -65,7 +65,7 @@ if (TaskEmpty()) {
 // Sök efter uppgift
 const searchTask = "Practice CSS";
 console.log(`Search: ${searchTask}`);
-if (TaskEmpty()) {
+if (IsTaskEmpty()) {
     WriteTaskIsEmpty();
 } else {
     if (tasks.includes(searchTask)) {
@@ -78,7 +78,7 @@ if (TaskEmpty()) {
 // Presentera alla uppgifter
 console.log("Task Tracker");
 console.log("------------------");
-if (TaskEmpty()) {
+if (IsTaskEmpty()) {
     WriteTaskIsEmpty();
 } else {
     for (let i = 0; i < tasks.length; i++) {
