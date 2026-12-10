@@ -1,20 +1,20 @@
-import type { AddTaskResult, Task } from "../models/task.js";
+import { STATUS_LABELS } from "../models/task.js";
+import type { AddTaskResult, RenameTaskResult, Task } from "../models/task.js";
 
 const WIDTH = 32;
-const DOUBLE_LINE = "_".repeat(WIDTH);
+const DOUBLE_LINE = "=".repeat(WIDTH);
 const SINGLE_LINE = "-".repeat(WIDTH);
 
-export function printTasks(tasks: Task[]):void {
+export function printTasks(tasks: Task[]): void {
     console.log(DOUBLE_LINE);
-    console.log("       TASK TRACKER");
+    console.log("          TASK TRACKER");
     console.log(`${DOUBLE_LINE}\n`);
 
     if (tasks.length === 0) {
-        console.log("No tasks available");
+        console.log("No tasks available.");
     } else {
         tasks.forEach((task, index) => {
-            const mark = task.done ? "x" : " ";
-            console.log(`${index + 1}. [${mark}] ${task.title}`);
+            console.log(`${index + 1}. ${task.title} [${STATUS_LABELS[task.status]}]`);
         });
     }
 
@@ -24,12 +24,25 @@ export function printTasks(tasks: Task[]):void {
 }
 
 export function formatAddResult(result: AddTaskResult): string {
-    switch(result.status) {
+    switch (result.status) {
         case "added":
             return `Task added: ${result.task.title}`;
         case "duplicate":
-            return `Task already exists!`;
+            return "Task already exists!";
         case "empty":
             return "Task title cannot be empty!";
+    }
+}
+
+export function formatRenameResult(result: RenameTaskResult): string {
+    switch (result) {
+        case "renamed":
+            return "Task renamed.";
+        case "empty":
+            return "Task title cannot be empty!";
+        case "duplicate":
+            return "Another task already has that title!";
+        case "not-found":
+            return "Task not found!";
     }
 }

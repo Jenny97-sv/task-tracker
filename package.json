@@ -12,12 +12,16 @@
         "typecheck": "tsc --noEmit",
         "start": "node dist/main.js",
         "start-demo": "node dist/demo.js",
-        "watch": "tsc --watch"
+        "watch": "tsc --watch",
+        "dev": "vite",
+        "build:web": "vite build --outDir dist-web",
+        "preview": "vite preview --outDir dist-web"
     },
     "keywords": [],
     "author": "",
     "license": "ISC",
     "devDependencies": {
-        "typescript": "^7.0.2"
+        "typescript": "^7.0.2",
+        "vite": "^8.4.2"
     }
 }

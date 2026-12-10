@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Tracker</title>
+    <link rel="stylesheet" href="/src/web/style.css" />
+</head>
+<body>
+    <main class="app">
+        <h1>Task Tracker</h1>
+        <label class="sound-toggle">
+            <input type="checkbox" id="sound-toggle" /> Sound
+        </label>
+
+        <form id="add-form">
+            <input id="task-input" type="text" placeholder="New task..." autocomplete="off" />
+            <button type="submit">Add</button>
+        </form>
+
+        <p id="message" role="status"></p>
+        <ul id="task-list"></ul>
+        <p id="summary"></p>
+    </main>
+
+    <script type="module" src="/src/web/main.ts"></script>
+</body>
+</html>
