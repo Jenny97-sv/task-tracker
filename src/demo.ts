@@ -1,73 +1,32 @@
-const taskTitle:string = "Yo!";
-console.log(taskTitle);
+import type { Task } from "./models/task.js";
+import { addTask, copyTasks } from "./services/taskService.js";
 
-/* 
-    +
-    -
-    *
-    /
-    % Rest/remainer 10 % 3 = 1
-    ** potens 2**3 upphöjt 2*2*2 = 8
-*/
-
-// const taskTitle1 = "Learn TypeScript";
-// const taskTitle2 = "Practice CSS";
-// const taskTitle3 = "Learn Git";
-
-// console.log(taskTitle1);
-// console.log(taskTitle2);
-// console.log(taskTitle3);
-
-// const taskTitles:string[] = ["Learn TypeScript", "Practice CSS", "Learn Git"];
-// taskTitles.forEach((element) => {
-//     console.log(element);
-// });
-
-// const tasks:string[] = [
-//     "Learn TypeScript", 
-//     "Practice CSS", 
-//     "Learn Git"
-// ]
-// console.log(tasks);
-
-// const priorities = [1,2,3];
-let completed = ["1", "2", "3"];
-console.log(completed);
-completed.push("4");
-console.log(completed);
-completed.pop();
-console.log(completed);
-completed.shift();
-console.log(completed);
-completed.unshift("5");
-completed.unshift("6");
-completed.unshift("7");
-console.log(completed);
-completed.splice(3,1);
-console.log(completed);
-const complete = completed.splice(3, 1, "8");
-console.log("Completed = " + completed);
-console.log("Complete = " + complete);
-
-for (const c of completed)
-{
-    console.log(c);
+const tasks: Task[] = [];
+for (const title of ["Learn TypeScript", "Practice CSS", "Learn Git", "Update portfolio"]) {
+    addTask(tasks, title);
 }
 
-let original = 10;
-let copy = original;
+// First three
+console.log("First three:", tasks.slice(0, 3).map((task) => task.title));
 
-let originals = [0,1,2,3,4,5,6,7,8,9];
-let copies = [...originals];
+// First and last
+const firstTask = tasks.at(0);
+const lastTask = tasks.at(-1);
+if (firstTask && lastTask) {
+    console.log(`First: ${firstTask.title}, Last: ${lastTask.title}`);
+}
 
-originals[3] = 30;
-copies[4] = 20;
+// Reverse order without changing the original
+console.log("\nReversed:");
+for (let i = tasks.length - 1; i >= 0; i--) {
+    console.log(`${i + 1}. ${tasks[i]?.title}`);
+}
 
-console.log(originals);
-console.log(copies);
-
-const frontend = ["HTML", "CSS"];
-const programming = ["JS", "TS"];
-
-const subjects = [...frontend, ...programming];
-console.log(subjects);
+// Skip empty titles
+const withEmptyTitles = copyTasks(tasks);
+withEmptyTitles[0]!.title = "";
+console.log("\nSkipping empty titles:");
+for (const [position, task] of withEmptyTitles.entries()) {
+    if (task.title.length === 0) continue;
+    console.log(`${position + 1}. ${task.title}`);
+}
