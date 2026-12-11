@@ -1,5 +1,11 @@
 import { STATUS_LABELS } from "../models/task.js";
-import type { AddTaskResult, RenameTaskResult, Task } from "../models/task.js";
+import type {
+    AddTaskResult,
+    CreateListResult,
+    RenameListResult,
+    RenameTaskResult,
+    Task,
+} from "../models/task.js";
 
 const WIDTH = 32;
 const DOUBLE_LINE = "=".repeat(WIDTH);
@@ -44,5 +50,29 @@ export function formatRenameResult(result: RenameTaskResult): string {
             return "Another task already has that title!";
         case "not-found":
             return "Task not found!";
+    }
+}
+
+export function formatCreateListResult(result: CreateListResult): string {
+    switch(result.status) {
+        case "created":
+            return `List created: ${result.list.name}`;
+        case "duplicate":
+            return `A list with that name already exists!`;
+        case "empty":
+            return `List name cannot be empty!`;
+    }
+}
+
+export function formatRenameListResult(result: RenameListResult): string {
+    switch (result) {
+        case "renamed":
+            return "List renamed.";
+        case "empty":
+            return "List name cannot be empty!";
+        case "duplicate":
+            return "Another list already has that name!";
+        case "not-found":
+            return "List not found!";
     }
 }

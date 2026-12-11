@@ -88,6 +88,9 @@ li {
 li {
     flex-wrap: wrap;
     border-left: 4px solid #c4cdd5;
+    display: flex;
+    justify-content: flex-start;
+    align-content: start;
 }
 
 li .title {
@@ -187,4 +190,72 @@ li button {
 #summary {
     text-align: center;
     color: #52606d;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.link-button {
+    padding: 0.25rem 0;
+    margin-bottom: 0.5rem;
+    background: transparent;
+    color: #2f6fed;
+}
+
+#home-message {
+    min-height: 1.5rem;
+    color: #52606d;
+}
+
+#home-summary {
+    text-align: center;
+    color: #52606d;
+}
+
+h1 {
+    overflow-wrap: anywhere;
+}
+
+li.list-card {
+    border-left-color: #2f6fed;
+}
+
+.card-open {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    min-width: 8rem;
+    padding: 0.25rem 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+.card-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.card-progress {
+    font-size: 0.85rem;
+    color: #52606d;
+}
+
+.card-open progress {
+    width: 100%;
+    height: 6px;
+    accent-color: #2f9e44;
+}
+
+button.danger {
+    background: #e03131;
+    color: white;
+}
+
+button.secondary {
+    background: #e4e7eb;
+    color: #1f2933;
 }

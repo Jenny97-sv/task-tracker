@@ -8,19 +8,36 @@
 </head>
 <body>
     <main class="app">
-        <h1>Task Tracker</h1>
         <label class="sound-toggle">
             <input type="checkbox" id="sound-toggle" /> Sound
         </label>
 
-        <form id="add-form">
-            <input id="task-input" type="text" placeholder="New task..." autocomplete="off" />
-            <button type="submit">Add</button>
-        </form>
+        <section id="home-view">
+            <h1>Task Tracker</h1>
 
-        <p id="message" role="status"></p>
-        <ul id="task-list"></ul>
-        <p id="summary"></p>
+            <form id="list-form">
+                <input id="list-input" type="text" placeholder="New list name..." autocomplete="off" />
+                <button type="submit">Create</button>
+            </form>
+
+            <p id="home-message" role="status"></p>
+            <ul id="list-cards"></ul>
+            <p id="home-summary"></p>
+        </section>
+
+        <section id="list-view" hidden>
+            <button type="button" id="back-button" class="link-button">← All lists</button>
+            <h1 id="list-title"></h1>
+
+            <form id="add-form">
+                <input id="task-input" type="text" placeholder="New task..." autocomplete="off" />
+                <button type="submit">Add</button>
+            </form>
+
+            <p id="message" role="status"></p>
+            <ul id="task-list"></ul>
+            <p id="summary"></p>
+        </section>
     </main>
 
     <script type="module" src="/src/web/main.ts"></script>

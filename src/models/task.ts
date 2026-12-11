@@ -24,3 +24,16 @@ export type AddTaskResult =
     | { status: "empty" };
 
 export type RenameTaskResult = "renamed" | "empty" | "duplicate" | "not-found";
+
+export interface TaskList {
+    readonly id: number;
+    name: string;
+    tasks: Task[];
+}
+
+export type CreateListResult = 
+| {status: "created"; list: TaskList}
+| {status: "duplicate"}
+| {status: "empty"};
+
+export type RenameListResult = "renamed" | "empty" | "duplicate" | "not-found";
