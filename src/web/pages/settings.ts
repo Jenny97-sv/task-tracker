@@ -5,7 +5,7 @@ import {
     isFontKey,
     THEME_PRESETS,
 } from "../../models/settings.js";
-import type { ThemeColors } from "../../models/settings.js";
+import type { Settings, ThemeColors } from "../../models/settings.js";
 import type { TaskList } from "../../models/task.js";
 import { playSuccessSound } from "../celebration.js";
 import { createButton, getElement } from "../dom.js";
@@ -28,6 +28,7 @@ const resetArea = getElement<HTMLDivElement>("reset-area");
 
 const colorInputs = new Map<keyof ThemeColors, HTMLInputElement>();
 let confirmingReset = false;
+let settingsBeforeReset: Settings | undefined;
 
 // ---------- Theme ----------
 
@@ -59,22 +60,6 @@ function syncControls(): void {
     applyAndShow();
 }
 
-for (const [key, preset] of Object.entries(THEME_PRESETS)) {
-    presetButtons.append(
-        createButton(
-            preset.label,
-            `Use the ${preset.label} theme`,
-            () => {
-                settings.colors = { ...preset.colors };
-                syncControls();
-                saveSettings();
-            },
-            "secondary",
-        ),
-    );
-    void key;
-}
-
 for (const key of COLOR_KEYS) {
     const label = document.createElement("label");
     label.className = "color-field";
@@ -94,6 +79,57 @@ for (const key of COLOR_KEYS) {
     label.append(colorInput, text);
     colorGrid.append(label);
     colorInputs.set(key, colorInput);
+}
+
+let colorsBeforeTheme: ThemeColors | undefined;
+
+function sameColors(a: ThemeColors, b: ThemeColors): boolean {
+    return COLOR_KEYS.every((key) => a[key] === b[key]);
+}
+
+function renderPresetButtons(): void {
+    presetButtons.replaceChildren();
+
+    for (const preset of Object.values(THEME_PRESETS)) {
+        presetButtons.append(
+            createButton(
+                preset.label,
+                `Use the ${preset.label} theme`,
+                () => {
+                    // Keep the colors from before the first theme click,
+                    // but only if choosing the theme actually changes something
+                    if (!colorsBeforeTheme && !sameColors(settings.colors, preset.colors)) {
+                        colorsBeforeTheme = structuredClone(settings.colors);
+                    }
+                    settings.colors = { ...preset.colors };
+                    syncControls();
+                    saveSettings();
+                    renderPresetButtons();
+                },
+                "secondary",
+            ),
+        );
+    }
+
+    if (colorsBeforeTheme) {
+        presetButtons.append(
+            createButton(
+                "↩ Undo theme",
+                "Get back the colors you had before choosing a theme",
+                () => {
+                    if (!colorsBeforeTheme) {
+                        return;
+                    }
+                    settings.colors = colorsBeforeTheme;
+                    colorsBeforeTheme = undefined;
+                    syncControls();
+                    saveSettings();
+                    renderPresetButtons();
+                },
+                "secondary",
+            ),
+        );
+    }
 }
 
 for (const [key, font] of Object.entries(FONTS)) {
@@ -195,7 +231,10 @@ function renderResetArea(): void {
     resetArea.replaceChildren();
 
     if (!confirmingReset) {
-        resetArea.append(
+        const row = document.createElement("div");
+        row.className = "button-row";
+
+        row.append(
             createButton(
                 "Reset settings",
                 "Reset all settings to the defaults",
@@ -206,6 +245,31 @@ function renderResetArea(): void {
                 "secondary",
             ),
         );
+
+        if (settingsBeforeReset) {
+            row.append(
+                createButton(
+                    "Undo reset",
+                    "Get back the settings you had before the reset",
+                    () => {
+                        if (!settingsBeforeReset) {
+                            return;
+                        }
+                        Object.assign(settings, settingsBeforeReset);
+                        settingsBeforeReset = undefined;
+                        colorsBeforeTheme = undefined;
+                        syncControls();
+                        saveSettings();
+                        renderPresetButtons();
+                        renderResetArea();
+                        dataMessage.textContent = "Your settings are back.";
+                    },
+                    "secondary",
+                ),
+            );
+        }
+
+        resetArea.append(row);
         return;
     }
 
@@ -221,10 +285,13 @@ function renderResetArea(): void {
             "Reset",
             "Confirm reset",
             () => {
+                settingsBeforeReset = structuredClone(settings); // the backup
                 Object.assign(settings, getDefaultSettings());
+                colorsBeforeTheme = undefined;
                 confirmingReset = false;
                 syncControls();
                 saveSettings();
+                renderPresetButtons();
                 renderResetArea();
                 dataMessage.textContent = "Settings reset.";
             },
@@ -245,8 +312,11 @@ function renderResetArea(): void {
 
 export function enterSettings(): void {
     confirmingReset = false;
+    settingsBeforeReset = undefined;
+    colorsBeforeTheme = undefined;
     dataMessage.textContent = "";
     importConfirm.replaceChildren();
     syncControls();
+    renderPresetButtons();
     renderResetArea();
 }
