@@ -7,12 +7,15 @@
     <link rel="stylesheet" href="/src/web/style.css" />
 </head>
 <body>
-    <main class="app">
-        <label class="sound-toggle">
-            <input type="checkbox" id="sound-toggle" /> Sound
-        </label>
+    <header class="top-bar">
+        <nav aria-label="Main">
+            <a href="#lists" id="nav-lists" class="nav-link">Lists</a>
+            <a href="#settings" id="nav-settings" class="nav-link">Settings</a>
+        </nav>
+    </header>
 
-        <section id="home-view">
+    <main class="app">
+        <section id="home-view" hidden>
             <h1>Task Tracker</h1>
 
             <form id="list-form">
@@ -21,13 +24,13 @@
             </form>
 
             <p id="home-message" role="status"></p>
-            <ul id="list-cards"></ul>
+            <ul id="list-cards" class="card-list"></ul>
             <p id="home-summary"></p>
         </section>
 
         <section id="list-view" hidden>
             <button type="button" id="back-button" class="link-button">← All lists</button>
-            <h1 id="list-title"></h1>
+            <div id="list-header" class="list-header"></div>
 
             <form id="add-form">
                 <input id="task-input" type="text" placeholder="New task..." autocomplete="off" />
@@ -35,8 +38,50 @@
             </form>
 
             <p id="message" role="status"></p>
-            <ul id="task-list"></ul>
+            <ul id="task-list" class="card-list"></ul>
             <p id="summary"></p>
+        </section>
+
+        <section id="settings-view" hidden>
+            <h1>Settings</h1>
+
+            <section class="settings-section">
+                <h2>Theme</h2>
+                <div class="button-row" id="preset-buttons"></div>
+                <div class="color-grid" id="color-grid"></div>
+                <ul class="contrast-list" id="contrast-list"></ul>
+                <p class="hint">Text colors are picked automatically so they stay readable on the colors you choose.</p>
+            </section>
+
+            <section class="settings-section">
+                <h2>Font</h2>
+                <select id="font-select" aria-label="Font"></select>
+            </section>
+
+            <section class="settings-section">
+                <h2>Sound</h2>
+                <label class="setting-row">
+                    <input type="checkbox" id="sound-toggle" />
+                    Play a sound when a task is completed
+                </label>
+            </section>
+
+            <section class="settings-section">
+                <h2>Your data</h2>
+                <p class="hint">Lists are saved in this browser only. Export a file to back them up or move them to another device.</p>
+                <div class="button-row">
+                    <button type="button" id="export-button">Export</button>
+                    <button type="button" id="import-button" class="secondary">Import</button>
+                    <input type="file" id="import-input" accept=".json,application/json" hidden />
+                </div>
+                <div id="import-confirm"></div>
+                <p id="data-message" role="status"></p>
+            </section>
+
+            <section class="settings-section">
+                <h2>Reset</h2>
+                <div id="reset-area"></div>
+            </section>
         </section>
     </main>
 
