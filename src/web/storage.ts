@@ -1,4 +1,4 @@
-import { COLOR_KEYS, createDefaultSettings, isFontKey } from "../models/settings.js";
+import { COLOR_KEYS, createDefaultSettings, isFontKey, isFontScaleKey } from "../models/settings.js";
 import type { Settings, ThemeColors } from "../models/settings.js";
 import { isStatus } from "../models/task.js";
 import type { Status, Task, TaskList } from "../models/task.js";
@@ -117,6 +117,7 @@ export function loadSettings(): Settings {
             soundEnabled:
                 typeof data.soundEnabled === "boolean" ? data.soundEnabled : defaults.soundEnabled,
             font: isFontKey(data.font) ? data.font : defaults.font,
+            fontScale: isFontScaleKey(data.fontScale) ? data.fontScale : defaults.fontScale,
             colors,
         };
     } catch {

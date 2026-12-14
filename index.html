@@ -19,7 +19,7 @@
             <h1>Task Tracker</h1>
 
             <form id="list-form">
-                <input id="list-input" type="text" placeholder="New list name..." autocomplete="off" />
+                <input id="list-input" type="text" placeholder="New list name..." aria-label="New list name" autocomplete="off" />
                 <button type="submit">Create</button>
             </form>
 
@@ -33,7 +33,7 @@
             <div id="list-header" class="list-header"></div>
 
             <form id="add-form">
-                <input id="task-input" type="text" placeholder="New task..." autocomplete="off" />
+                <input id="task-input" type="text" placeholder="New task..." aria-label="New task" autocomplete="off" />
                 <button type="submit">Add</button>
             </form>
 
@@ -59,6 +59,11 @@
             </section>
 
             <section class="settings-section">
+                <h2>Text sizes</h2>
+                <div class="button-row" id="font-scale-buttons" role="group", aria-label="Text size"></div>
+            </section>
+
+            <section class="settings-section">
                 <h2>Sound</h2>
                 <label class="setting-row">
                     <input type="checkbox" id="sound-toggle" />
@@ -72,7 +77,7 @@
                 <div class="button-row">
                     <button type="button" id="export-button">Export</button>
                     <button type="button" id="import-button" class="secondary">Import</button>
-                    <input type="file" id="import-input" accept=".json,application/json" hidden />
+                    <input type="file" id="import-input" aria-label="Choose a backup file to import" accept=".json,application/json" hidden />
                 </div>
                 <div id="import-confirm"></div>
                 <p id="data-message" role="status"></p>

@@ -1,11 +1,12 @@
 import {
     COLOR_KEYS,
     COLOR_LABELS,
+    FONT_SCALES,
     FONTS,
     isFontKey,
     THEME_PRESETS,
 } from "../../models/settings.js";
-import type { Settings, ThemeColors } from "../../models/settings.js";
+import type { FontScaleKey, Settings, ThemeColors } from "../../models/settings.js";
 import type { TaskList } from "../../models/task.js";
 import { playSuccessSound } from "../celebration.js";
 import { createButton, getElement } from "../dom.js";
@@ -18,6 +19,7 @@ const presetButtons = getElement<HTMLDivElement>("preset-buttons");
 const colorGrid = getElement<HTMLDivElement>("color-grid");
 const contrastList = getElement<HTMLUListElement>("contrast-list");
 const fontSelect = getElement<HTMLSelectElement>("font-select");
+const fontScaleButtons = getElement<HTMLDivElement>("font-scale-buttons");
 const soundToggle = getElement<HTMLInputElement>("sound-toggle");
 const exportButton = getElement<HTMLButtonElement>("export-button");
 const importButton = getElement<HTMLButtonElement>("import-button");
@@ -57,6 +59,7 @@ function syncControls(): void {
     }
     fontSelect.value = settings.font;
     soundToggle.checked = settings.soundEnabled;
+    renderFontScaleButtons();
     applyAndShow();
 }
 
@@ -137,6 +140,28 @@ for (const [key, font] of Object.entries(FONTS)) {
     option.value = key;
     option.textContent = font.label;
     fontSelect.append(option);
+}
+
+function renderFontScaleButtons(): void {
+    fontScaleButtons.replaceChildren();
+
+    const keys = Object.keys(FONT_SCALES) as FontScaleKey[];
+    for (const key of keys) {
+        const option = FONT_SCALES[key];
+        const button = createButton(
+            option.label,
+            `Text size: ${option.label}`,
+            () => {
+                settings.fontScale = key;
+                applyAndShow();
+                saveSettings();
+                renderFontScaleButtons();
+            },
+            "secondary",
+        )
+        button.setAttribute("aria-pressed", String(settings.fontScale === key));
+        fontScaleButtons.append(button);
+    };
 }
 
 fontSelect.addEventListener("change", () => {
@@ -277,7 +302,7 @@ function renderResetArea(): void {
     row.className = "confirm-row";
 
     const text = document.createElement("span");
-    text.textContent = "Reset colors, font and sound to the defaults? Your lists are not affected.";
+    text.textContent = "Reset colors, font, text size and sound to the defaults? Your lists are not affected.";
 
     row.append(
         text,

@@ -23,6 +23,19 @@ export function isFontKey(value:unknown): value is FontKey {
     return typeof value === "string" && Object.hasOwn(FONTS, value);
 }
 
+export const FONT_SCALES = {
+    small: { label: "Small", scale: 0.875 },
+    default: { label: "Default", scale: 1 },
+    large: { label: "Large", scale: 1.25 },
+    xlarge: { label: "Extra large", scale: 1.5 },
+} as const;
+
+export type FontScaleKey = keyof typeof FONT_SCALES;
+
+export function isFontScaleKey(value: unknown): value is FontScaleKey {
+    return typeof value === "string" && Object.hasOwn(FONT_SCALES, value);
+}
+
 export interface ThemeColors {
     background: string;
     surface: string;
@@ -52,6 +65,7 @@ export const COLOR_KEYS = Object.keys(COLOR_LABELS) as (keyof ThemeColors)[];
 export interface Settings {
     soundEnabled: boolean;
     font: FontKey;
+    fontScale: FontScaleKey;
     colors: ThemeColors;
 }
 
@@ -106,6 +120,7 @@ export function createDefaultSettings(preferDark: boolean): Settings {
     return {
         soundEnabled: true,
         font: "sans",
+        fontScale: "default",
         colors: { ...THEME_PRESETS[preferDark ? "dark" : "light"].colors },
     };
 }

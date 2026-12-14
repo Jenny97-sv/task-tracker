@@ -1,4 +1,4 @@
-import { FONTS } from "../models/settings.js"
+import { FONTS, FONT_SCALES } from "../models/settings.js"
 import type { Settings} from "../models/settings.js"
 
 export const MIN_CONTRAST = 4.5;
@@ -143,6 +143,7 @@ export function applyTheme(settings: Settings): ContrastCheck[] {
     root.setProperty("--on-accent", onAccent.color);
 
     root.setProperty("--font", FONTS[settings.font].stack);
+    root.setProperty("--font-scale", String(FONT_SCALES[settings.fontScale].scale));
     // Makes built-in controls (dropdown lists, scrollbars) match
     root.setProperty("color-scheme", onBackground.isLight ? "dark" : "light");
 
