@@ -1,95 +1,62 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Task Tracker</title>
-    <link rel="stylesheet" href="/src/web/style.css" />
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="module" src="./dist/main.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <nav aria-label="Main">
-            <a href="#lists" id="nav-lists" class="nav-link">Lists</a>
-            <a href="#settings" id="nav-settings" class="nav-link">Settings</a>
-        </nav>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> Task Tracker</div>
+            <button id="new-task-button" class="button button-primary" type="button" disabled>+ New task</button>
+        </div>
     </header>
-
-    <main class="app">
-        <section id="home-view" hidden>
-            <h1>Task Tracker</h1>
-
-            <form id="list-form">
-                <input id="list-input" type="text" placeholder="New list name..." aria-label="New list name" autocomplete="off" />
-                <button type="submit">Create</button>
-            </form>
-
-            <p id="home-message" role="status"></p>
-            <ul id="list-cards" class="card-list"></ul>
-            <p id="home-summary"></p>
+    <main id="main-content" class="container" tabindex="-1">
+        <section aria-labelledby="overview-heading">
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h1 id="overview-heading">Overview</h1>
+            <p class="muted">Organize your work and keep track of your progress.</p>
+            <dl class="stats-grid">
+                <div class="stat-card"><dt>Total tasks</dt><dd id="total-tasks">0</dd></div>
+                <div class="stat-card"><dt>To do</dt><dd id="todo-tasks">0</dd></div>
+                <div class="stat-card"><dt>In progress</dt><dd id="in-progress-tasks">0</dd></div>
+                <div class="stat-card"><dt>Completed</dt><dd id="completed-tasks">0</dd></div>
+            </dl>
+            <div class="progress-card">
+                <div class="progress-heading"><label for="completion-progress">Overall progress</label><span id="completion-rate">0%</span></div>
+                <progress id="completion-progress" max="100" value="0">0%</progress>
+            </div>
         </section>
-
-        <section id="list-view" hidden>
-            <button type="button" id="back-button" class="link-button">← All lists</button>
-            <div id="list-header" class="list-header"></div>
-
-            <form id="add-form">
-                <input id="task-input" type="text" placeholder="New task..." aria-label="New task" autocomplete="off" />
-                <button type="submit">Add</button>
-            </form>
-
-            <p id="message" role="status"></p>
-            <ul id="task-list" class="card-list"></ul>
-            <p id="summary"></p>
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+            <h2 id="tasks-heading">My tasks</h2>
+            <div class="toolbar">
+                <div class="field search-field"><label for="task-search">Search tasks</label><input id="task-search" type="search" placeholder="Search by title…" disabled></div>
+                <div class="field"><label for="status-filter">Status</label><select id="status-filter" disabled><option value="all">All statuses</option><option value="todo">To do</option><option value="in-progress">In progress</option><option value="completed">Completed</option></select></div>
+                <div class="field"><label for="priority-filter">Priority</label><select id="priority-filter" disabled><option value="all">All priorities</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+                <div class="field"><label for="sort-order">Sort by</label><select id="sort-order" disabled><option value="default">Default</option><option value="title">Title</option><option value="priority">Priority</option></select></div>
+            </div>
+            <p id="task-count" class="muted result-count" role="status">0 tasks</p>
+            <ul id="task-list" class="task-list"></ul>
+            <p id="empty-state" class="empty-state">No tasks available.</p>
         </section>
-
-        <section id="settings-view" hidden>
-            <h1>Settings</h1>
-
-            <section class="settings-section">
-                <h2>Theme</h2>
-                <div class="button-row" id="preset-buttons"></div>
-                <div class="color-grid" id="color-grid"></div>
-                <ul class="contrast-list" id="contrast-list"></ul>
-                <p class="hint">Text colors are picked automatically so they stay readable on the colors you choose.</p>
-            </section>
-
-            <section class="settings-section">
-                <h2>Font</h2>
-                <select id="font-select" aria-label="Font"></select>
-            </section>
-
-            <section class="settings-section">
-                <h2>Text sizes</h2>
-                <div class="button-row" id="font-scale-buttons" role="group", aria-label="Text size"></div>
-            </section>
-
-            <section class="settings-section">
-                <h2>Sound</h2>
-                <label class="setting-row">
-                    <input type="checkbox" id="sound-toggle" />
-                    Play a sound when a task is completed
-                </label>
-            </section>
-
-            <section class="settings-section">
-                <h2>Your data</h2>
-                <p class="hint">Lists are saved in this browser only. Export a file to back them up or move them to another device.</p>
-                <div class="button-row">
-                    <button type="button" id="export-button">Export</button>
-                    <button type="button" id="import-button" class="secondary">Import</button>
-                    <input type="file" id="import-input" aria-label="Choose a backup file to import" accept=".json,application/json" hidden />
+        <section id="task-form-section" class="form-card" aria-labelledby="form-heading" hidden>
+            <h2 id="form-heading">New task</h2>
+            <form id="task-form">
+                <div class="field"><label for="task-title">Title</label><input id="task-title" name="title" required></div>
+                <div class="field"><label for="task-description">Description (optional)</label><textarea id="task-description" name="description" rows="3"></textarea></div>
+                <div class="form-grid">
+                    <div class="field"><label for="task-priority">Priority</label><select id="task-priority" name="priority" required><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+                    <div class="field"><label for="task-estimated-minutes">Estimated minutes</label><input id="task-estimated-minutes" name="estimatedMinutes" type="number" min="1" step="1" required></div>
                 </div>
-                <div id="import-confirm"></div>
-                <p id="data-message" role="status"></p>
-            </section>
-
-            <section class="settings-section">
-                <h2>Reset</h2>
-                <div id="reset-area"></div>
-            </section>
+                <p id="form-error" role="alert" class="form-error"></p>
+                <div class="task-actions"><button class="button button-primary" type="submit">Save task</button><button id="cancel-task-button" class="button" type="button">Cancel</button></div>
+            </form>
         </section>
     </main>
-
-    <script type="module" src="/src/web/main.ts"></script>
+    <footer class="container site-footer">Task Tracker · TypeScript project</footer>
 </body>
 </html>

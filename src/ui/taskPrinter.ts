@@ -44,7 +44,7 @@ export function displayTasks(taskList: Task[] = tasks): void {
         if (exceeded > 0) {
             console.log(`Exceeded time: ${exceeded} minutes`);
         }
-        console.log(`Created: ${task.createAt}\n`);
+        console.log(`Created: ${task.createdAt}\n`);
         console.log(SINGLE_LINE);
     });
     console.log(DOUBLE_LINE);

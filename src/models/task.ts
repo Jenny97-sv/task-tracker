@@ -9,5 +9,5 @@ export interface Task {
     status: TaskStatus;
     estimatedMinutes: number;
     spentMinutes: number;
-    createAt: string;
+    createdAt: string;
 }

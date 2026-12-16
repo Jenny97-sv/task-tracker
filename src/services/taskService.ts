@@ -35,7 +35,7 @@ export function addTask(
         status: "todo",
         estimatedMinutes,
         spentMinutes: 0,
-        createAt: new Date().toISOString().slice(0, 10)
+        createdAt: new Date().toISOString().slice(0, 10)
     };
     tasks.push(task);
     return task;
@@ -103,4 +103,13 @@ export function findTaskByTitle(title:string): Task | undefined {
 
 export function copyTasks(): Task[] {
     return tasks.map((task) => ({ ...task }));
+}
+
+export function addSpentTime(id: string, minutes: number): void {
+    const task = getTaskById(id);
+    if (!task || !Number.isFinite(minutes) || minutes <= 0) {
+        console.log("Invalid task or time!");
+        return;
+    }
+    task.spentMinutes += minutes;
 }
