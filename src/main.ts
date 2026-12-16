@@ -1,49 +1,19 @@
-import {
-    addTask,
-    addSpentTime,
-    updateTaskStatus
-} from "./services/taskService.js";
-import { renderStatistics, renderTasks } from "./ui/taskRenderer.js";
+import { addTask, addSpentTime, updateTaskStatus } from "./services/taskService.js";
+import { initializeEvents } from "./ui/taskEvents.js";
+import { renderApp } from "./ui/taskRenderer.js";
 
-// add tasks
-const learnTS = addTask(
-    "Learn TypeScript",
-    "high",
-    200,
-    "Learn TypeScript as much as you can!"
-);
-const practiceCSS = addTask(
-    "Practice CSS",
-    "low",
-    5
-);
-const learnGit = addTask(
-    "Learn Git",
-    "medium",
-    200,
-    "Learn how to use git properly before entering a real job!"
-);
-const updatePortfolio = addTask(
-    "Update portfolio",
-    "high",
-    500,
-);
-const readDocumentation = addTask(
-    "Read Documentation",
-    "medium",
-    200
-);
+addTask("Learn TypeScript", "high", 60, "Practice TypeScript fundamentals");
+const css = addTask("Practice modern CSS", "high", 90, "Practice Flexbox and Grid");
+addTask("Learn Git", "low", 30);
+const portfolio = addTask("Update portfolio", "medium", 120, "Add recent projects to portfolio");
 
-if (practiceCSS) {
-    addSpentTime(practiceCSS.id, 10);
+if (css) {
+    updateTaskStatus(css.id, "in-progress");
+    addSpentTime(css.id, 20);
+}
+if (portfolio) {
+    updateTaskStatus(portfolio.id, "completed");
 }
 
-if (readDocumentation) {
-    updateTaskStatus(readDocumentation.id, "completed");
-}
-if (updatePortfolio) {
-    updateTaskStatus(updatePortfolio.id, "in-progress");
-}
-
-renderTasks();
-renderStatistics();
+initializeEvents(); // only once
+renderApp();

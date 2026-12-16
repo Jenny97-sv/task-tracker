@@ -1,5 +1,13 @@
-import type { Task } from "../models/task.js";
-import { tasks, getTasksByStatus } from "../services/taskService.js";
+import type { Task, TaskStatus } from "../models/task.js";
+import {
+    tasks,
+    getTasksByStatus,
+    getCompletedTasks,
+    getTaskCount,
+    searchTasks,
+    removeTask,
+    updateTaskStatus,
+} from "../services/taskService.js";
 import { getPriorityLabel, getStatusLabel } from "./taskPrinter.js";
 
 function setElementText(selector: string, text: string): void {
@@ -11,44 +19,114 @@ function setElementText(selector: string, text: string): void {
     element.textContent = text;
 }
 
-function createTextElement<K extends keyof HTMLElementTagNameMap>(
-    tag: K,
-    className: string,
-    text: string
-): HTMLElementTagNameMap[K] {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.textContent = text;
-    return element;
+function createSpan(text: string, className?: string): HTMLSpanElement {
+    const span = document.createElement("span");
+    span.textContent = text;
+    if (className) {
+        span.classList.add(className);
+    }
+    return span;
+}
+
+function isTaskStatus(value: string): value is TaskStatus {
+    return value === "todo" || value === "in-progress" || value === "completed";
 }
 
 export function createTaskCard(task: Task): HTMLLIElement {
     const card = document.createElement("li");
-    card.className = "task-card";
+    card.classList.add("task-card");
     card.dataset.taskId = task.id;
-    
+
+    // Header: title + description
+    const header = document.createElement("div");
+    header.classList.add("task-header");
+    const content = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = task.title;
+    const description = document.createElement("p");
+    description.classList.add("task-description");
+    description.textContent = task.description ?? "No description provided";
+    content.append(title, description);
+    header.append(content);
+
+    // Badges
+    const meta = document.createElement("div");
+    meta.classList.add("task-meta");
+    const priority = createSpan(`${getPriorityLabel(task.priority)} priority`, "badge");
+    priority.classList.add(`priority-${task.priority}`);
+    const status = createSpan(getStatusLabel(task.status), "badge");
+    status.classList.add(`status-${task.status}`);
+    meta.append(priority, status);
+
+    // Time info
     const remaining = Math.max(0, task.estimatedMinutes - task.spentMinutes);
     const exceeded = task.spentMinutes - task.estimatedMinutes;
-
     const time = document.createElement("div");
-    time.className = "task-time";
+    time.classList.add("task-time");
     time.append(
-        createTextElement("span", "", `Estimated: ${task.estimatedMinutes} min`),
-        createTextElement("span", "", `Spent: ${task.spentMinutes} min`),
-        createTextElement("span", "", `Remaining: ${remaining} min`)
+        createSpan(`Estimated: ${task.estimatedMinutes} min`),
+        createSpan(`Spent: ${task.spentMinutes} min`),
+        createSpan(`Remaining: ${remaining} min`)
     );
     if (exceeded > 0) {
-        time.append(createTextElement("span", "time-exceeded", `Exceeded: ${exceeded}`));
+        time.append(createSpan(`Exceeded: ${exceeded} min`, "time-exceeded"));
     }
 
-    card.append(
-        createTextElement("h3", "task-title", task.title),
-        createTextElement("p", "task-description", task.description ?? "No description"),
-        createTextElement("span", "task-priority", getPriorityLabel(task.priority)),
-        createTextElement("span", "task-status", getStatusLabel(task.status)),
-        time
-    );
+    // Actions: status select + delete
+    const statusSelect = document.createElement("select");
+    statusSelect.setAttribute("aria-label", `Change status for ${task.title}`);
+    const statuses: TaskStatus[] = ["todo", "in-progress", "completed"];
+    for (const s of statuses) {
+        const option = document.createElement("option");
+        option.value = s;
+        option.textContent = getStatusLabel(s);
+        statusSelect.append(option);
+    }
+    statusSelect.value = task.status;
+    statusSelect.addEventListener("change", () => {
+        const newStatus = statusSelect.value;
+        if (isTaskStatus(newStatus)) {
+            updateTaskStatus(task.id, newStatus);
+            renderApp();
+        }
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.classList.add("button", "button-danger");
+    deleteButton.addEventListener("click", () => {
+        removeTask(task.id);
+        renderApp();
+    });
+
+    const actions = document.createElement("div");
+    actions.classList.add("task-actions");
+    actions.append(statusSelect, deleteButton);
+
+    card.append(header, meta, time, actions);
     return card;
+}
+
+export function getVisibleTasks(): Task[] {
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+    const priorityFilter = document.querySelector<HTMLSelectElement>("#priority-filter");
+
+    const query = searchInput?.value ?? "";
+    const status = statusFilter?.value ?? "all";
+    const priority = priorityFilter?.value ?? "all";
+
+    let visibleTasks = searchTasks(query);
+
+    if (status !== "all") {
+        visibleTasks = visibleTasks.filter((task) => task.status === status);
+    }
+    if (priority !== "all") {
+        visibleTasks = visibleTasks.filter((task) => task.priority === priority);
+    }
+
+    return visibleTasks;
 }
 
 export function renderTasks(taskList: Task[] = tasks): void {
@@ -60,15 +138,30 @@ export function renderTasks(taskList: Task[] = tasks): void {
     }
 
     list.replaceChildren(...taskList.map(createTaskCard));
-    emptyState.hidden = taskList.length > 0;
+    emptyState.hidden = taskList.length !== 0;
 
     const count = taskList.length;
     setElementText("#task-count", `${count} ${count === 1 ? "task" : "tasks"}`);
 }
 
 export function renderStatistics(): void {
-    setElementText("#total-tasks", String(tasks.length));
+    const total = getTaskCount();
+    const completed = getCompletedTasks().length;
+    const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    setElementText("#total-tasks", String(total));
     setElementText("#todo-tasks", String(getTasksByStatus("todo").length));
     setElementText("#in-progress-tasks", String(getTasksByStatus("in-progress").length));
-    setElementText("#completed-tasks", String(getTasksByStatus("completed").length));
+    setElementText("#completed-tasks", String(completed));
+    setElementText("#completion-rate", `${rate}%`);
+
+    const progress = document.querySelector<HTMLProgressElement>("#completion-progress");
+    if (progress) {
+        progress.value = rate;
+    }
+}
+
+export function renderApp(): void {
+    renderTasks(getVisibleTasks());
+    renderStatistics();
 }

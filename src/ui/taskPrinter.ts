@@ -16,7 +16,7 @@ export function getStatusLabel(status: TaskStatus): string {
     switch (status) {
         case "todo": return "To do";
         case "in-progress": return "In progress";
-        case "completed": return "Completed!";
+        case "completed": return "Completed";
     }
 }
 

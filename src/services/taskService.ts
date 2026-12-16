@@ -113,3 +113,21 @@ export function addSpentTime(id: string, minutes: number): void {
     }
     task.spentMinutes += minutes;
 }
+
+export function removeTask(id: string): void {
+    const index = tasks.findIndex((task) => task.id === id);
+    if (index === -1) {
+        console.log("Task not found!");
+        return;
+    }
+    tasks.splice(index, 1);
+}
+
+export function searchTasks(query: string): Task[] {
+    const searchQuery = query.trim().toLocaleLowerCase();
+    return tasks.filter((task) => task.title.toLocaleLowerCase().includes(searchQuery));
+}
+
+export function getTaskCount(taskList: Task[] = tasks): number {
+    return taskList.length;
+}
