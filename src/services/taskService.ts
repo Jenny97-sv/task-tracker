@@ -1,59 +1,95 @@
-import type { AddTaskResult, RenameTaskResult, Status, Task } from "../models/task.js";
+import type { Priority, Task, TaskStatus } from "../models/task.js";
+
+export const tasks: Task[] = [];
+
+export function validateTask(title:string, esttimatedMinutes: number): boolean {
+    if (title.trim().length === 0) {
+        console.log("Task title cannot be empty!");
+        return false;
+    }
+    if (!Number.isFinite(esttimatedMinutes) || esttimatedMinutes <= 0) {
+        console.log("Estimated time must be a number greated than 0!");
+        return false;
+    }
+    return true;
+}
+
+export function getTaskById(id: string): Task | undefined {
+    return tasks.find((task) => task.id === id);
+}
+
+export function addTask(
+    title:string,
+    priority:Priority,
+    estimatedMinutes:number,
+    description?:string
+) : Task | undefined {
+    if (!validateTask(title, estimatedMinutes)) {
+        return undefined;
+    }
+    const task: Task = {
+        id: crypto.randomUUID(),
+        title: title.trim(),
+        description: description?.trim() || undefined,
+        priority,
+        status: "todo",
+        estimatedMinutes,
+        spentMinutes: 0,
+        createAt: new Date().toISOString().slice(0, 10)
+    };
+    tasks.push(task);
+    return task;
+}
+
+export function updateTask(
+    id: string,
+    title: string,
+    priority: Priority,
+    estimatedMinutes: number,
+    description?: string
+) : void {
+    const task = getTaskById(id);
+    if (!task) {
+        console.log("Task not found!");
+        return;
+    }
+    if (!validateTask(title, estimatedMinutes)) {
+        return;
+    }
+
+    task.title = title.trim();
+    task.description = description?.trim() || undefined;
+    task.priority = priority;
+    task.estimatedMinutes = estimatedMinutes;
+}
+
+export function updateTaskStatus(id: string, status: TaskStatus): void {
+    const task = getTaskById(id);
+    if (!task) {
+        console.log("Task not found!");
+        return;
+    }
+    task.status = status;
+    console.log(`Status updated: ${task.title} -> ${status}`);
+}
+
+export function getTasksByStatus(status: TaskStatus): Task[] {
+    return tasks.filter((task) => task.status === status);
+}
+
+export function getCompletedTasks(): Task[] {
+    return getTasksByStatus("completed");
+}
+
+export function getPendingTasks(): Task[] {
+    return tasks.filter((task) => task.status !== "completed");
+}
 
 function isSameTitle(a: string, b: string): boolean {
     return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
-function getNextId(tasks: Task[]): number {
-    return tasks.length === 0 ? 1 : Math.max(...tasks.map((task) => task.id)) + 1;
-}
-
-export function findTaskByTitle(tasks: Task[], title: string): Task | undefined {
-    return tasks.find((task) => isSameTitle(task.title, title));
-}
-
-export function addTask(tasks: Task[], title: string): AddTaskResult {
-    const cleanTitle = title.trim();
-
-    if (cleanTitle.length === 0) {
-        return { status: "empty" };
-    }
-    if (findTaskByTitle(tasks, cleanTitle)) {
-        return { status: "duplicate" };
-    }
-
-    const task: Task = { id: getNextId(tasks), title: cleanTitle, status: "todo" };
-    tasks.push(task);
-    return { status: "added", task };
-}
-
-export function renameTask(tasks: Task[], id: number, newTitle: string): RenameTaskResult {
-    const task = tasks.find((t) => t.id === id);
-    if (!task) {
-        return "not-found";
-    }
-
-    const cleanTitle = newTitle.trim();
-    if (cleanTitle.length === 0) {
-        return "empty";
-    }
-    if (tasks.some((t) => t.id !== id && isSameTitle(t.title, cleanTitle))) {
-        return "duplicate";
-    }
-
-    task.title = cleanTitle;
-    return "renamed";
-}
-
-export function setTaskStatus(tasks: Task[], id: number, status: Status): Task | undefined {
-    const task = tasks.find((t) => t.id === id);
-    if (task) {
-        task.status = status;
-    }
-    return task;
-}
-
-export function removeTaskByTitle(tasks: Task[], title: string): Task | undefined {
+export function removeTaskByTitle(title: string): Task | undefined {
     const index = tasks.findIndex((task) => isSameTitle(task.title, title));
     if (index === -1) {
         return undefined;
@@ -61,15 +97,10 @@ export function removeTaskByTitle(tasks: Task[], title: string): Task | undefine
     return tasks.splice(index, 1)[0];
 }
 
-export function removeTaskById(tasks: Task[], id: number): boolean {
-    const index = tasks.findIndex((t) => t.id === id);
-    if (index === -1) {
-        return false;
-    }
-    tasks.splice(index, 1);
-    return true;
+export function findTaskByTitle(title:string): Task | undefined {
+    return tasks.find((task) => isSameTitle(task.title, title));
 }
 
-export function copyTasks(tasks: Task[]): Task[] {
+export function copyTasks(): Task[] {
     return tasks.map((task) => ({ ...task }));
 }
