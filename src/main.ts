@@ -1,5 +1,5 @@
 import { addTask, addSpentTime, updateTaskStatus } from "./services/taskService.js";
-import { initializeEvents } from "./ui/taskEvents.js";
+import { initializeEvents, initializeFormEvents } from "./ui/taskEvents.js";
 import { renderApp } from "./ui/taskRenderer.js";
 
 addTask("Learn TypeScript", "high", 60, "Practice TypeScript fundamentals");
@@ -16,4 +16,5 @@ if (portfolio) {
 }
 
 initializeEvents(); // only once
+initializeFormEvents() // only once;
 renderApp();

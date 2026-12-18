@@ -7,8 +7,17 @@ import {
     searchTasks,
     removeTask,
     updateTaskStatus,
+    openTaskForm,
 } from "../services/taskService.js";
 import { getPriorityLabel, getStatusLabel } from "./taskPrinter.js";
+
+export function showFormError(message: string): void {
+    const errorElement = document.querySelector("#form-error");
+
+    if (errorElement) {
+        errorElement.textContent = message;
+    }
+}
 
 function setElementText(selector: string, text: string): void {
     const element = document.querySelector(selector);
@@ -91,6 +100,15 @@ export function createTaskCard(task: Task): HTMLLIElement {
         }
     });
 
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.classList.add("button");
+    editButton.setAttribute("aria-label", `Edit ${task.title}`);
+    editButton.addEventListener("click", () => {
+        openTaskForm(task);
+    });
+
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
@@ -102,7 +120,7 @@ export function createTaskCard(task: Task): HTMLLIElement {
 
     const actions = document.createElement("div");
     actions.classList.add("task-actions");
-    actions.append(statusSelect, deleteButton);
+    actions.append(statusSelect, editButton, deleteButton);
 
     card.append(header, meta, time, actions);
     return card;

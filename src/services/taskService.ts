@@ -1,17 +1,18 @@
 import type { Priority, Task, TaskStatus } from "../models/task.js";
+import { showFormError } from "../ui/taskRenderer.js";
 
 export const tasks: Task[] = [];
 
-export function validateTask(title:string, esttimatedMinutes: number): boolean {
+export let editingTaskId: string | null = null;
+
+export function validateTask(title:string, estimatedMinutes: number): string | null {
     if (title.trim().length === 0) {
-        console.log("Task title cannot be empty!");
-        return false;
+        return "Task title cannot be empty!";
     }
-    if (!Number.isFinite(esttimatedMinutes) || esttimatedMinutes <= 0) {
-        console.log("Estimated time must be a number greated than 0!");
-        return false;
+    if (!Number.isFinite(estimatedMinutes) || estimatedMinutes <= 0 || !Number.isInteger(estimatedMinutes)) {
+        return "Estimated time must be a number greated than 0 and an integer!";
     }
-    return true;
+    return null;
 }
 
 export function getTaskById(id: string): Task | undefined {
@@ -24,7 +25,8 @@ export function addTask(
     estimatedMinutes:number,
     description?:string
 ) : Task | undefined {
-    if (!validateTask(title, estimatedMinutes)) {
+    const validationError = validateTask(title, estimatedMinutes);
+    if (validationError !== null) {
         return undefined;
     }
     const task: Task = {
@@ -53,7 +55,10 @@ export function updateTask(
         console.log("Task not found!");
         return;
     }
-    if (!validateTask(title, estimatedMinutes)) {
+
+    const validatedError = validateTask(title, estimatedMinutes);
+    if (validatedError !== null) {
+        console.log(validatedError);
         return;
     }
 
@@ -130,4 +135,60 @@ export function searchTasks(query: string): Task[] {
 
 export function getTaskCount(taskList: Task[] = tasks): number {
     return taskList.length;
+}
+
+export function openTaskForm(task?: Task): void {
+    const form = document.querySelector<HTMLFormElement>("#task-form");
+    const formSection = document.querySelector<HTMLElement>("#task-form-section");
+    const formHeading = document.querySelector<HTMLElement>("#form-heading"); // This is null
+    const titleInput = document.querySelector<HTMLInputElement>("#task-title");
+    const descriptionInput = document.querySelector<HTMLInputElement>("#task-description");
+    const priorityInput = document.querySelector<HTMLInputElement>("#task-priority");
+    const estimatedMinutesInput = document.querySelector<HTMLInputElement>("#task-estimated-minutes");
+
+    if (!form ||
+        !formSection ||
+        !formHeading ||
+        !titleInput ||
+        !descriptionInput ||
+        !priorityInput ||
+        !estimatedMinutesInput
+    ) {
+        return;
+    }
+
+    form.reset();
+    showFormError("");
+
+    if (task) {
+        editingTaskId = task.id;
+
+        formHeading.textContent = "Edit task";
+
+        titleInput.value = task.title;
+        if (task.description)
+            descriptionInput.value = task.description;
+        priorityInput.value = task.priority;
+        estimatedMinutesInput.valueAsNumber = task.estimatedMinutes;
+
+    }
+    else {
+        editingTaskId = null;
+        formHeading.textContent = "New task";
+    }
+
+    formSection.hidden = false;
+    titleInput.focus();
+}
+
+export function closeTaskForm():void {
+    const form = document.querySelector<HTMLFormElement>("#task-form");
+    const formSection = document.querySelector<HTMLElement>("#task-form-section");
+
+    if (form && formSection) {
+        form.reset();
+        showFormError("");
+        formSection.hidden = true;
+        editingTaskId = null;   
+    }
 }
