@@ -5,6 +5,35 @@ export const tasks: Task[] = [];
 
 export let editingTaskId: string | null = null;
 
+export const STORAGE_KEY = "task-tracker-tasks";
+
+export function saveTasks(): void {
+    try {
+        const json = JSON.stringify(tasks);
+        localStorage.setItem(STORAGE_KEY, json);
+    } catch(error) {
+        console.log("Could not save tasks: " + error);
+    }
+}
+export function loadTasks(): Task[] {
+    try {
+        const savedTasks = localStorage.getItem(STORAGE_KEY);
+        if (savedTasks === null) {
+            return[];
+        }
+
+        const parsedTasks: unknown = JSON.parse(savedTasks);
+        if (!Array.isArray(parsedTasks)) {
+            throw new Error("Stored tasks must be an array");
+        }
+        return parsedTasks;
+    }
+    catch (error) {
+        console.log("Could not load tasks: ", error);
+        return [];
+    }
+}
+
 export function validateTask(title:string, estimatedMinutes: number): string | null {
     if (title.trim().length === 0) {
         return "Task title cannot be empty!";
@@ -40,6 +69,7 @@ export function addTask(
         createdAt: new Date().toISOString().slice(0, 10)
     };
     tasks.push(task);
+    saveTasks();
     return task;
 }
 
@@ -66,6 +96,8 @@ export function updateTask(
     task.description = description?.trim() || undefined;
     task.priority = priority;
     task.estimatedMinutes = estimatedMinutes;
+
+    saveTasks();
 }
 
 export function updateTaskStatus(id: string, status: TaskStatus): void {
@@ -76,6 +108,8 @@ export function updateTaskStatus(id: string, status: TaskStatus): void {
     }
     task.status = status;
     console.log(`Status updated: ${task.title} -> ${status}`);
+
+    saveTasks();
 }
 
 export function getTasksByStatus(status: TaskStatus): Task[] {
@@ -117,6 +151,7 @@ export function addSpentTime(id: string, minutes: number): void {
         return;
     }
     task.spentMinutes += minutes;
+    saveTasks();
 }
 
 export function removeTask(id: string): void {
@@ -126,6 +161,7 @@ export function removeTask(id: string): void {
         return;
     }
     tasks.splice(index, 1);
+    saveTasks();
 }
 
 export function searchTasks(query: string): Task[] {
