@@ -1,4 +1,5 @@
-import { tasks, loadTasks } from "./services/taskService.js";
+import { tasks } from "./models/task.js";
+import { loadTasks } from "./storage/storage.js";
 import { initializeEvents, initializeFormEvents } from "./ui/taskEvents.js";
 import { renderApp } from "./ui/taskRenderer.js";
 

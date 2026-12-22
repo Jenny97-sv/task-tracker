@@ -1,38 +1,7 @@
 import type { Priority, Task, TaskStatus } from "../models/task.js";
+import { setEtidingTask, tasks } from "../models/task.js"
 import { showFormError } from "../ui/taskRenderer.js";
-
-export const tasks: Task[] = [];
-
-export let editingTaskId: string | null = null;
-
-export const STORAGE_KEY = "task-tracker-tasks";
-
-export function saveTasks(): void {
-    try {
-        const json = JSON.stringify(tasks);
-        localStorage.setItem(STORAGE_KEY, json);
-    } catch(error) {
-        console.log("Could not save tasks: " + error);
-    }
-}
-export function loadTasks(): Task[] {
-    try {
-        const savedTasks = localStorage.getItem(STORAGE_KEY);
-        if (savedTasks === null) {
-            return[];
-        }
-
-        const parsedTasks: unknown = JSON.parse(savedTasks);
-        if (!Array.isArray(parsedTasks)) {
-            throw new Error("Stored tasks must be an array");
-        }
-        return parsedTasks;
-    }
-    catch (error) {
-        console.log("Could not load tasks: ", error);
-        return [];
-    }
-}
+import { saveTasks } from "../storage/storage.js"
 
 export function validateTask(title:string, estimatedMinutes: number): string | null {
     if (title.trim().length === 0) {
@@ -69,7 +38,7 @@ export function addTask(
         createdAt: new Date().toISOString().slice(0, 10)
     };
     tasks.push(task);
-    saveTasks();
+    saveTasks(tasks);
     return task;
 }
 
@@ -97,7 +66,7 @@ export function updateTask(
     task.priority = priority;
     task.estimatedMinutes = estimatedMinutes;
 
-    saveTasks();
+    saveTasks(tasks);
 }
 
 export function updateTaskStatus(id: string, status: TaskStatus): void {
@@ -109,7 +78,7 @@ export function updateTaskStatus(id: string, status: TaskStatus): void {
     task.status = status;
     console.log(`Status updated: ${task.title} -> ${status}`);
 
-    saveTasks();
+    saveTasks(tasks);
 }
 
 export function getTasksByStatus(status: TaskStatus): Task[] {
@@ -151,7 +120,7 @@ export function addSpentTime(id: string, minutes: number): void {
         return;
     }
     task.spentMinutes += minutes;
-    saveTasks();
+    saveTasks(tasks);
 }
 
 export function removeTask(id: string): void {
@@ -161,7 +130,7 @@ export function removeTask(id: string): void {
         return;
     }
     tasks.splice(index, 1);
-    saveTasks();
+    saveTasks(tasks);
 }
 
 export function searchTasks(query: string): Task[] {
@@ -171,60 +140,4 @@ export function searchTasks(query: string): Task[] {
 
 export function getTaskCount(taskList: Task[] = tasks): number {
     return taskList.length;
-}
-
-export function openTaskForm(task?: Task): void {
-    const form = document.querySelector<HTMLFormElement>("#task-form");
-    const formSection = document.querySelector<HTMLElement>("#task-form-section");
-    const formHeading = document.querySelector<HTMLElement>("#form-heading"); // This is null
-    const titleInput = document.querySelector<HTMLInputElement>("#task-title");
-    const descriptionInput = document.querySelector<HTMLInputElement>("#task-description");
-    const priorityInput = document.querySelector<HTMLInputElement>("#task-priority");
-    const estimatedMinutesInput = document.querySelector<HTMLInputElement>("#task-estimated-minutes");
-
-    if (!form ||
-        !formSection ||
-        !formHeading ||
-        !titleInput ||
-        !descriptionInput ||
-        !priorityInput ||
-        !estimatedMinutesInput
-    ) {
-        return;
-    }
-
-    form.reset();
-    showFormError("");
-
-    if (task) {
-        editingTaskId = task.id;
-
-        formHeading.textContent = "Edit task";
-
-        titleInput.value = task.title;
-        if (task.description)
-            descriptionInput.value = task.description;
-        priorityInput.value = task.priority;
-        estimatedMinutesInput.valueAsNumber = task.estimatedMinutes;
-
-    }
-    else {
-        editingTaskId = null;
-        formHeading.textContent = "New task";
-    }
-
-    formSection.hidden = false;
-    titleInput.focus();
-}
-
-export function closeTaskForm():void {
-    const form = document.querySelector<HTMLFormElement>("#task-form");
-    const formSection = document.querySelector<HTMLElement>("#task-form-section");
-
-    if (form && formSection) {
-        form.reset();
-        showFormError("");
-        formSection.hidden = true;
-        editingTaskId = null;   
-    }
 }

@@ -11,3 +11,14 @@ export interface Task {
     spentMinutes: number;
     createdAt: string;
 }
+
+export const tasks: Task[] = [];
+let editingTaskId: string | null = null;
+
+export function getEditingTask(): string | null {
+    return editingTaskId;
+}
+
+export function setEtidingTask(value: string | null): void {
+    editingTaskId = value;
+}

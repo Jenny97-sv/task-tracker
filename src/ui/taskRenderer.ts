@@ -1,13 +1,13 @@
 import type { Task, TaskStatus } from "../models/task.js";
+import { setEtidingTask } from "../models/task.js";
+import { tasks } from "../models/task.js"
 import {
-    tasks,
     getTasksByStatus,
     getCompletedTasks,
     getTaskCount,
     searchTasks,
     removeTask,
     updateTaskStatus,
-    openTaskForm,
 } from "../services/taskService.js";
 import { getPriorityLabel, getStatusLabel } from "./taskPrinter.js";
 
@@ -182,4 +182,60 @@ export function renderStatistics(): void {
 export function renderApp(): void {
     renderTasks(getVisibleTasks());
     renderStatistics();
+}
+
+export function openTaskForm(task?: Task): void {
+    const form = document.querySelector<HTMLFormElement>("#task-form");
+    const formSection = document.querySelector<HTMLElement>("#task-form-section");
+    const formHeading = document.querySelector<HTMLElement>("#form-heading"); // This is null
+    const titleInput = document.querySelector<HTMLInputElement>("#task-title");
+    const descriptionInput = document.querySelector<HTMLInputElement>("#task-description");
+    const priorityInput = document.querySelector<HTMLInputElement>("#task-priority");
+    const estimatedMinutesInput = document.querySelector<HTMLInputElement>("#task-estimated-minutes");
+
+    if (!form ||
+        !formSection ||
+        !formHeading ||
+        !titleInput ||
+        !descriptionInput ||
+        !priorityInput ||
+        !estimatedMinutesInput
+    ) {
+        return;
+    }
+
+    form.reset();
+    showFormError("");
+
+    if (task) {
+        setEtidingTask(task.id);
+
+        formHeading.textContent = "Edit task";
+
+        titleInput.value = task.title;
+        if (task.description)
+            descriptionInput.value = task.description;
+        priorityInput.value = task.priority;
+        estimatedMinutesInput.valueAsNumber = task.estimatedMinutes;
+
+    }
+    else {
+        setEtidingTask(null);
+        formHeading.textContent = "New task";
+    }
+
+    formSection.hidden = false;
+    titleInput.focus();
+}
+
+export function closeTaskForm():void {
+    const form = document.querySelector<HTMLFormElement>("#task-form");
+    const formSection = document.querySelector<HTMLElement>("#task-form-section");
+
+    if (form && formSection) {
+        form.reset();
+        showFormError("");
+        formSection.hidden = true;
+        setEtidingTask(null);
+    }
 }

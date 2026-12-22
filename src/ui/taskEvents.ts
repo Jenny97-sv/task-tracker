@@ -1,5 +1,6 @@
-import { tasks, validateTask, addTask, closeTaskForm, openTaskForm, editingTaskId, getTaskById, updateTask } from "../services/taskService.js";
-import { renderApp, showFormError } from "./taskRenderer.js";
+import { validateTask, addTask, getTaskById, updateTask } from "../services/taskService.js";
+import { renderApp, showFormError, closeTaskForm, openTaskForm } from "./taskRenderer.js";
+import { getEditingTask } from "../models/task.js"
 
 export function initializeFormEvents(): void {
     const newTaskButton = document.querySelector<HTMLButtonElement>("#new-task-button");
@@ -52,6 +53,8 @@ export function initializeFormEvents(): void {
                 showFormError(validationError);
                 return;
             }
+
+            const editingTaskId = getEditingTask(); 
 
             if (editingTaskId !== null) {
                 const existingTask = getTaskById(editingTaskId);
