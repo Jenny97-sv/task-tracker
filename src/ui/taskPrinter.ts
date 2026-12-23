@@ -1,5 +1,6 @@
 import type { Priority, Task, TaskStatus } from "../models/task.js";
-import { tasks, getCompletedTasks, getPendingTasks } from "../services/taskService.js"
+import { tasks } from "../models/task.js"
+import { getCompletedTasks, getPendingTasks } from "../services/taskService.js"
 
 const DOUBLE_LINE = "=".repeat(32);
 const SINGLE_LINE = "-".repeat(32);

@@ -1,6 +1,8 @@
-import { validateTask, addTask, getTaskById, updateTask } from "../services/taskService.js";
+import { validateTask, addTask, getTaskById, updateTask, initializeTasks } from "../services/taskService.js";
 import { renderApp, showFormError, closeTaskForm, openTaskForm } from "./taskRenderer.js";
-import { getEditingTask } from "../models/task.js"
+import { getEditingTask, tasks } from "../models/task.js"
+import { fetchExampleTasks } from "../api.js";
+import { saveTasks } from "../storage/storage.js";
 
 export function initializeFormEvents(): void {
     const newTaskButton = document.querySelector<HTMLButtonElement>("#new-task-button");
@@ -97,4 +99,54 @@ export function initializeEvents(): void {
         priorityFilter.disabled = false,
         priorityFilter.addEventListener("change", renderApp);
     }
+}
+
+export function initializeExampleTasksEvents(): void {
+    const fetchButton = document.querySelector<HTMLButtonElement>("#load-example-tasks-button");
+    const message = document.querySelector<HTMLSpanElement>("#feedback-message");
+
+    if (!fetchButton) {
+        return;
+    }
+
+    const showMessage = (text:string): void => {
+        if (message) {
+            message.textContent = text;
+        }
+    }
+
+    fetchButton.addEventListener("click", async() => {
+        showMessage("");
+
+        if (tasks.length > 0) {
+            showMessage("You already have tasks, so example tasks were not loaded");
+            return;
+        }
+
+        fetchButton.disabled = true;
+        fetchButton.textContent = "Loading...";
+
+        try {
+            const exampleTasks = await fetchExampleTasks();
+
+            if (tasks.length > 0) {
+                showMessage("Tasks were added while loading, so example tasks were skipped");
+                return;
+            }
+
+            if (!saveTasks(exampleTasks)) {
+                throw new Error("Could not save example tasks");
+            }
+
+            initializeTasks();
+            renderApp();
+            showMessage("Example tasks loaded successfully");
+        } catch (error) {
+            console.error(error);
+            showMessage("Could not load example tasks.");
+        } finally {
+            fetchButton.disabled = true;
+            fetchButton.textContent = "Load example tasks";
+        }
+    });
 }

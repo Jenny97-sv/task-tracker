@@ -1,0 +1,32 @@
+[
+    {
+        "id": "example-1",
+        "title": "Learn async and await",
+        "description": "Practice asynchronous TypeScript programming.",
+        "priority": "high",
+        "status": "todo",
+        "estimatedMinutes": 45,
+        "spentMinutes": 0,
+        "createdAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+        "id": "example-2",
+        "title": "Practice Fetch API",
+        "description": "Retrieve and handle JSON data.",
+        "priority": "medium",
+        "status": "in-progress",
+        "estimatedMinutes": 60,
+        "spentMinutes": 15,
+        "createdAt": "2026-12-01T11:00:00.000Z"
+    },
+    {
+        "id": "example-3",
+        "title": "Learn TypeScript modules",
+        "description": "Organize application code into modules.",
+        "priority": "low",
+        "status": "completed",
+        "estimatedMinutes": 90,
+        "spentMinutes": 75,
+        "createdAt": "2026-12-01T12:00:00.000Z"
+    }
+]

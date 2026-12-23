@@ -1,7 +1,7 @@
 import type { Priority, Task, TaskStatus } from "../models/task.js";
 import { setEtidingTask, tasks } from "../models/task.js"
 import { showFormError } from "../ui/taskRenderer.js";
-import { saveTasks } from "../storage/storage.js"
+import { loadTasks, saveTasks } from "../storage/storage.js"
 
 export function validateTask(title:string, estimatedMinutes: number): string | null {
     if (title.trim().length === 0) {
@@ -140,4 +140,8 @@ export function searchTasks(query: string): Task[] {
 
 export function getTaskCount(taskList: Task[] = tasks): number {
     return taskList.length;
+}
+
+export function initializeTasks(): void {
+    tasks.splice(0, tasks.length, ...loadTasks());
 }
